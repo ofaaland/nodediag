@@ -84,9 +84,13 @@ sub get_tests
 
     if (@{$conf{tests}}) {
         foreach (@{$conf{tests}}) {
-            log_fatal ("$_.t could not be found in $conf{testdir}\n")
-                unless -r "$conf{testdir}/$_" . ".t";
-            push @files, $_ . ".t";
+            if ($_ = "") {
+                log_fatal ("'' is not a valid test name.\n");
+            } elsif ( -r "$conf{testdir}/$_" . ".t" ) {
+                push @files, $_ . ".t";
+            } else {
+                log_fatal ("$_.t could not be found in $conf{testdir}\n");
+            }
         }
         @files = map "$conf{testdir}/$_", @files;
     } else {
